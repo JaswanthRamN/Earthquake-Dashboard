@@ -7,7 +7,6 @@ st.set_page_config(
     initial_sidebar_state="expanded"
 )
 
-from seaborn import set_style
 import pandas as pd
 import plotly.express as px # type: ignore
 import plotly.graph_objects as go # type: ignore # For more custom plots if needed
@@ -94,7 +93,7 @@ def fetch_usgs_data():
                 'alert': properties.get('alert', None),
                 'tsunami': properties.get('tsunami', 0),
                 'felt': properties.get('felt', 0),
-                'significance': properties.get('significance', 0)
+                'significance': properties.get('sig') or 0
             }
             earthquakes.append(earthquake)
         
@@ -218,32 +217,27 @@ else:
 st.title('🌍 USGS Earthquake Dashboard')
 st.markdown("""
 <div class='info-box'>
-    <h3>📊 About This Dashboard</h3>
-    <p>This interactive dashboard displays real-time earthquake data from the USGS (United States Geological Survey). 
-    You can explore earthquakes from the last 30 days with various visualization options and filters.</p>
-    
-    <h4>🔍 Key Features:</h4>
-    <ul>
-        <li>Interactive global map with multiple view options</li>
-        <li>Time series analysis of earthquake frequency</li>
-        <li>Regional analysis and statistics</li>
-        <li>Customizable filters for detailed exploration</li>
-        <li>Real-time data updates</li>
-    </ul>
-    
-    <h4>💡 How to Use:</h4>
-    <ol>
-        <li>Use the sidebar filters to customize your view</li>
-        <li>Switch between different map visualizations</li>
-        <li>Explore the various analysis tabs</li>
-        <li>Download filtered data for further analysis</li>
-    </ol>
+<h3>📊 About This Dashboard</h3>
+<p>This interactive dashboard displays real-time earthquake data from the USGS (United States Geological Survey).
+You can explore earthquakes from the last 30 days with various visualization options and filters.</p>
+<h4>🔍 Key Features:</h4>
+<ul>
+<li>Interactive global map with multiple view options</li>
+<li>Time series analysis of earthquake frequency</li>
+<li>Regional analysis and statistics</li>
+<li>Customizable filters for detailed exploration</li>
+<li>Real-time data updates</li>
+</ul>
+<h4>💡 How to Use:</h4>
+<ol>
+<li>Use the sidebar filters to customize your view</li>
+<li>Switch between different map visualizations</li>
+<li>Explore the various analysis tabs</li>
+<li>Download filtered data for further analysis</li>
+</ol>
 </div>
 """, unsafe_allow_html=True)
 
-# Add a header image with better styling
-st.image("https://upload.wikimedia.org/wikipedia/commons/thumb/7/7a/Seismogram.svg/1200px-Seismogram.svg.png", 
-         caption="Earthquake Seismogram - Visual representation of seismic waves", use_column_width=True)
 
 if not df.empty:
     # Add data refresh button and last refresh time with better styling
@@ -365,12 +359,15 @@ if not df.empty:
     # Filter by significance
     min_significance = int(df['significance'].min())
     max_significance = int(df['significance'].max())
-    significance_threshold = st.sidebar.slider(
-        "Minimum Significance",
-        min_value=min_significance,
-        max_value=max_significance,
-        value=0
-    )
+    if max_significance > min_significance:
+        significance_threshold = st.sidebar.slider(
+            "Minimum Significance",
+            min_value=min_significance,
+            max_value=max_significance,
+            value=min_significance
+        )
+    else:
+        significance_threshold = min_significance
     
     # Filter by tsunami warning
     tsunami_filter = st.sidebar.checkbox("Show only tsunami warnings", value=False)
