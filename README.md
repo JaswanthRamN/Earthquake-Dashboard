@@ -11,10 +11,6 @@ An interactive dashboard for visualizing and analyzing earthquake data from the 
 - **Advanced Filtering**: Filter earthquakes by magnitude, depth, region, time, and more
 - **Dark/Light Theme**: Toggle between dark and light themes for better visibility
 
-## Screenshots
-
-(Screenshots will be added here)
-
 ## Installation
 
 1. Clone this repository:
